@@ -1,0 +1,71 @@
+"""Pure helpers of the chat, report and scheduler services."""
+
+import pytest
+from google.adk.events import Event
+from google.genai import types
+
+from atrium.config import Settings
+from atrium.services.chat import _friendly_error, _text_of
+from atrium.services.reports import _title_of
+from atrium.services.scheduler import JOB_ID, build_scheduler, next_run
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        ("429 RESOURCE_EXHAUSTED", "rate limit"),
+        ("You exceeded your current quota", "rate limit"),
+        ("Invalid API key provided", "API key"),
+        ("401 Unauthorized", "API key"),
+        ("boom", "Something went wrong: boom"),
+    ],
+)
+def test_friendly_errors(error: str, expected: str) -> None:
+    assert expected in _friendly_error(RuntimeError(error))
+
+
+def test_text_of_skips_model_thoughts() -> None:
+    event = Event(
+        author="atrium",
+        content=types.Content(
+            role="model",
+            parts=[types.Part(text="thinking...", thought=True), types.Part(text="Answer")],
+        ),
+    )
+    assert _text_of(event) == "Answer"
+    assert _text_of(Event(author="atrium")) == ""
+
+
+@pytest.mark.parametrize(
+    ("markdown", "title"),
+    [
+        ("# Busy Monday\n\nText", "Busy Monday"),
+        ("Intro line\n## Section\n# Real title", "Real title"),
+        ("No heading at all\nsecond line", "No heading at all"),
+    ],
+)
+def test_report_title_extraction(markdown: str, title: str) -> None:
+    assert _title_of(markdown) == title
+
+
+class _Reports:
+    def start(self, trigger: str) -> int:
+        return 1
+
+
+async def test_scheduler_registers_daily_job_in_user_timezone() -> None:
+    settings = Settings(_env_file=None, report_time="06:45", timezone="Europe/Rome")
+    scheduler = build_scheduler(settings, _Reports())
+    scheduler.start(paused=True)
+    try:
+        job = scheduler.get_job(JOB_ID)
+        assert str(job.trigger) == "cron[hour='6', minute='45']"
+        assert next_run(scheduler).endswith(("+01:00", "+02:00"))
+    finally:
+        scheduler.shutdown(wait=False)
+
+
+def test_scheduler_without_reports_has_no_job() -> None:
+    scheduler = build_scheduler(Settings(_env_file=None, report_enabled=False), _Reports())
+    assert scheduler.get_job(JOB_ID) is None
+    assert next_run(scheduler) is None

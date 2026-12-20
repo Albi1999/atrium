@@ -1,0 +1,6 @@
+Senior ML Engineer interview loop
+
+1. Coding (60 min) - owner: Lena Fischer
+2. System design (60 min) - owner: Alex Rivera. Topic: design a real-time feature store.
+3. ML depth (45 min) - owner: Omar Haddad
+Scoring rubric: 1-4 per dimension; hire bar is an average of 3.0 with no score below 2.

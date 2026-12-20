@@ -1,0 +1,36 @@
+{
+  "user": "alex.rivera@northwind.example",
+  "emails": [
+    {"id": "m1", "from": "Priya Shah <priya.shah@acme.example>", "subject": "ACME rollout: go/no-go needs your sign-off by Thursday",
+     "hours_ago": 3, "labels": ["INBOX", "UNREAD", "IMPORTANT"],
+     "body": "Hi Alex, the ACME pilot passed QA. We need your written go/no-go for the production rollout by Thursday 17:00, otherwise the release slips two weeks. The rollback plan is in the shared drive."},
+    {"id": "m2", "from": "Marco Bianchi <marco.bianchi@northwind.example>", "subject": "Q1 budget review moved to Wednesday",
+     "hours_ago": 6, "labels": ["INBOX", "UNREAD"],
+     "body": "Heads up: the Q1 budget review moved from Tuesday to Wednesday at 10:00. Please bring the updated cloud cost forecast (we are 12% over plan on compute)."},
+    {"id": "m3", "from": "GitHub <noreply@github.example>", "subject": "[northwind/platform] CI failed on main",
+     "hours_ago": 9, "labels": ["INBOX", "CATEGORY_UPDATES"],
+     "body": "Build #4812 failed: test_payment_retry timed out."},
+    {"id": "m4", "from": "Tech Weekly <news@techweekly.example>", "subject": "This week in AI: 10 tools you must try",
+     "hours_ago": 12, "labels": ["INBOX", "CATEGORY_PROMOTIONS"],
+     "body": "Newsletter content..."},
+    {"id": "m5", "from": "Lena Fischer <lena.fischer@northwind.example>", "subject": "Interview loop for the Senior ML Engineer role",
+     "hours_ago": 20, "labels": ["INBOX"],
+     "body": "Could you run the system design interview for candidate #2 on Friday at 15:00? Let me know by tomorrow."},
+    {"id": "m6", "from": "Priya Shah <priya.shah@acme.example>", "subject": "Re: ACME data retention question",
+     "hours_ago": 50, "labels": ["INBOX"],
+     "body": "Confirmed: ACME requires a 90-day data retention window for audit logs."}
+  ],
+  "events": [
+    {"id": "e1", "title": "Daily stand-up", "day_offset": 0, "start": "09:30", "end": "09:45", "location": "https://meet.example/standup", "attendees": ["platform-team@northwind.example"]},
+    {"id": "e2", "title": "ACME rollout readiness review", "day_offset": 0, "start": "11:00", "end": "12:00", "location": "Room Atlas", "attendees": ["priya.shah@acme.example", "marco.bianchi@northwind.example"]},
+    {"id": "e3", "title": "1:1 with Lena", "day_offset": 0, "start": "11:30", "end": "12:00", "location": "https://meet.example/lena", "attendees": ["lena.fischer@northwind.example"]},
+    {"id": "e4", "title": "Q1 budget review", "day_offset": 2, "start": "10:00", "end": "11:00", "location": "Room Orion", "attendees": ["marco.bianchi@northwind.example"]},
+    {"id": "e5", "title": "Dentist", "day_offset": 1, "start": "08:00", "end": "08:45", "location": "Via Roma 12", "attendees": []}
+  ],
+  "tasks": [
+    {"id": "t1", "title": "Write go/no-go memo for ACME rollout", "due_offset": 2, "status": "needsAction"},
+    {"id": "t2", "title": "Update cloud cost forecast", "due_offset": -1, "status": "needsAction"},
+    {"id": "t3", "title": "Renew SSL certificates", "due_offset": 10, "status": "needsAction"},
+    {"id": "t4", "title": "Submit expense report", "due_offset": -3, "status": "completed"}
+  ]
+}
