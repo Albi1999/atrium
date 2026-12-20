@@ -60,6 +60,7 @@ async def test_scheduler_registers_daily_job_in_user_timezone() -> None:
     try:
         job = scheduler.get_job(JOB_ID)
         assert str(job.trigger) == "cron[hour='6', minute='45']"
+        assert str(job.trigger.timezone) == "Europe/Rome"
         assert next_run(scheduler).endswith(("+01:00", "+02:00"))
     finally:
         scheduler.shutdown(wait=False)

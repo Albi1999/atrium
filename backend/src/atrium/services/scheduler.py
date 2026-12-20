@@ -17,7 +17,8 @@ JOB_ID = "daily-report"
 
 
 def build_scheduler(settings: Settings, reports: ReportService) -> AsyncIOScheduler:
-    scheduler = AsyncIOScheduler(timezone=ZoneInfo(settings.timezone))
+    tz = ZoneInfo(settings.timezone)
+    scheduler = AsyncIOScheduler(timezone=tz)
     if settings.report_enabled:
         hour, minute = (int(part) for part in settings.report_time.split(":"))
 
@@ -26,7 +27,9 @@ def build_scheduler(settings: Settings, reports: ReportService) -> AsyncIOSchedu
 
         scheduler.add_job(
             run_daily_report,
-            CronTrigger(hour=hour, minute=minute),
+            # The trigger needs its own timezone: without it APScheduler uses the host's,
+            # which is UTC in containers, not the user's.
+            CronTrigger(hour=hour, minute=minute, timezone=tz),
             id=JOB_ID,
             misfire_grace_time=3600,  # still run if the laptop wakes up within an hour
             coalesce=True,
