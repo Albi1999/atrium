@@ -38,6 +38,22 @@ def _result_text(response: types.FunctionResponse) -> str:
     return str(payload)
 
 
+def _bulletize(text: str) -> str:
+    """Turn the fake server's "Message ID: ..." blocks into one readable bullet each."""
+    lines, out = text.splitlines(), []
+    for line in lines:
+        if line.startswith("Message ID:"):
+            out.append("-")
+        elif line.startswith(("From:", "Subject:")) and out and out[-1].startswith("-"):
+            value = line.split(":", 1)[1].strip()
+            out[-1] += (
+                f" **{value}**" if line.startswith("Subject") else f" {value.split(' <')[0]}:"
+            )
+        elif not line.startswith(("Date:", "Labels:")):
+            out.append(line)
+    return "\n".join(out)
+
+
 def _instruction(request: LlmRequest) -> str:
     return str(request.config.system_instruction or "")
 
@@ -63,7 +79,7 @@ def reply(request: LlmRequest) -> str | types.Part:
             if "task" in lowered:
                 return call("list_tasks", user_google_email="me")
             return call("search_gmail_messages", user_google_email="me", query="is:unread")
-        return "From Google Workspace:\n\n" + _result_text(responses[0])
+        return "From Google Workspace:\n\n" + _bulletize(_result_text(responses[0]))
 
     if "local files specialist" in instruction:
         if not responses:
@@ -90,6 +106,7 @@ def reply(request: LlmRequest) -> str | types.Part:
             return _result_text(responses[0])
 
     if "daily briefing" in instruction:  # report writer
-        return "# Your daily briefing\n\n" + instruction.split("Material gathered", 1)[-1][:4000]
+        material = instruction.split("## Calendar", 1)[-1].split("Write a short", 1)[0]
+        return "# Your daily briefing\n\n## Calendar" + _bulletize(material)[:4000]
 
     return "OK"
