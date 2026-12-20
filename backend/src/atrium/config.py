@@ -76,6 +76,14 @@ class Settings(BaseSettings):
     rag_top_k: int = 6
     rag_max_file_mb: float = 10.0
 
+    @field_validator("chat_model", "report_model", "embedding_model")
+    @classmethod
+    def _qualify_gemini(cls, value: str | None) -> str | None:
+        # A bare "gemini-..." name would otherwise be routed to LiteLLM's default provider.
+        if value and "/" not in value and value.startswith("gemini"):
+            return f"gemini/{value}"
+        return value or None
+
     @field_validator("report_time")
     @classmethod
     def _validate_time(cls, value: str) -> str:

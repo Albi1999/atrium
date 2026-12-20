@@ -50,3 +50,17 @@ def test_complex_values_are_read_from_environment(monkeypatch: pytest.MonkeyPatc
     assert settings.workspace_mcp_args == ["workspace-mcp", "--read-only"]
     assert settings.workspace_enabled
     assert "s3cret" not in repr(settings)  # secrets never leak into logs
+
+
+def test_bare_gemini_model_names_get_the_provider_prefix() -> None:
+    settings = Settings(
+        _env_file=None,
+        chat_model="gemini-3.5-flash-lite",
+        report_model="",
+        embedding_model="gemini-embedding-001",
+    )
+    assert settings.chat_model == "gemini/gemini-3.5-flash-lite"
+    assert settings.report_model is None
+    assert settings.effective_report_model == "gemini/gemini-3.5-flash-lite"
+    assert settings.embedding_model == "gemini/gemini-embedding-001"
+    assert Settings(_env_file=None, chat_model="gpt-4o-mini").chat_model == "gpt-4o-mini"
