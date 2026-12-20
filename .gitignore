@@ -28,3 +28,8 @@ client_secret*.json
 .DS_Store
 .idea/
 .vscode/
+
+# Test artifacts
+frontend/test-results/
+frontend/playwright-report/
+evals/results/*.jsonl

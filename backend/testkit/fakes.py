@@ -38,7 +38,13 @@ class FakeLlm(BaseLlm):
     ) -> AsyncGenerator[LlmResponse, None]:
         result = self.reply(llm_request)
         part = result if isinstance(result, types.Part) else types.Part(text=result)
-        yield LlmResponse(content=types.Content(role="model", parts=[part]))
+        words = sum(len(str(c.parts)) for c in llm_request.contents) // 4
+        yield LlmResponse(
+            content=types.Content(role="model", parts=[part]),
+            usage_metadata=types.GenerateContentResponseUsageMetadata(
+                prompt_token_count=words, candidates_token_count=len(str(result)) // 4
+            ),
+        )
 
 
 def has_function_response(request: LlmRequest) -> bool:
