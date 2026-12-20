@@ -32,4 +32,9 @@ client_secret*.json
 # Test artifacts
 frontend/test-results/
 frontend/playwright-report/
-evals/results/*.jsonl
+backend/evals/results/*
+!backend/evals/results/.gitkeep
+.coverage
+coverage.xml
+htmlcov/
+frontend/coverage/

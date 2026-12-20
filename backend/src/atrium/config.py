@@ -38,6 +38,7 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
     data_dir: Path = REPO_ROOT / "data"
+    static_dir: Path = REPO_ROOT / "frontend" / "dist"  # built UI, served when present
     user_id: str = "local-user"
 
     # --- Google Workspace MCP --------------------------------------------------------

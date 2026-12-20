@@ -1,0 +1,18 @@
+# Run Atrium in a container: `docker compose up --build`, then open http://127.0.0.1:8765
+services:
+  atrium:
+    build: .
+    env_file: .env
+    environment:
+      # Folders you want to index must be mounted below and added in the UI as /files/...
+      DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8765:8765"   # the UI and API, reachable from this machine only
+      - "127.0.0.1:8000:8000"   # Google OAuth callback used by workspace-mcp (stdio mode)
+    volumes:
+      - atrium-data:/data
+      - ${ATRIUM_FILES:-./data/files}:/files:ro
+    restart: unless-stopped
+
+volumes:
+  atrium-data:

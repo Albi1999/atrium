@@ -89,3 +89,27 @@ def test_manual_report_is_generated_and_exported(client: TestClient, fake_models
     assert report["title"] == "A calm Monday"
     assert Path(report["export_path"]).read_text(encoding="utf-8").startswith("# A calm Monday")
     assert client.get("/api/reports").json()["reports"][0]["id"] == report_id
+
+
+def test_built_frontend_is_served_with_spa_fallback(settings, fake_models, tmp_path) -> None:
+    from testkit.fakes import fake_embed
+
+    from atrium.api.app import create_app
+    from atrium.container import Container
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>atrium</html>")
+    (dist / "assets" / "app.js").write_text("console.log(1)")
+    (dist / "favicon.svg").write_text("<svg/>")
+    (tmp_path / "secret.txt").write_text("nope")
+    settings = settings.model_copy(update={"static_dir": dist})
+
+    with TestClient(create_app(settings, Container.build(settings, embed=fake_embed))) as client:
+        assert client.get("/").text == "<html>atrium</html>"
+        assert client.get("/chat/abc").text == "<html>atrium</html>"  # client-side route
+        assert client.get("/assets/app.js").text == "console.log(1)"
+        assert client.get("/favicon.svg").text == "<svg/>"
+        assert client.get("/../secret.txt").text != "nope"
+        assert client.get("/api/unknown").status_code == 404
+        assert client.get("/api/health").json()["status"] == "ok"
