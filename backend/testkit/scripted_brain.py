@@ -81,7 +81,11 @@ def reply(request: LlmRequest) -> str | types.Part:
     ):
         if scout in instruction:
             if not responses:
-                args = {"query": "newer_than:1d -category:promotions"} if tool.startswith("search") else {}
+                args = (
+                    {"query": "newer_than:1d -category:promotions"}
+                    if tool.startswith("search")
+                    else {}
+                )
                 return call(tool, user_google_email="me", **args)
             return _result_text(responses[0])
 

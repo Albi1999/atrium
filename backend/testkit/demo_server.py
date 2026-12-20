@@ -62,7 +62,9 @@ def main() -> None:
 
     settings = build_settings(args.data_dir, args.port)
     container = Container.build(settings, embed=fake_embed)
-    uvicorn.run(create_app(settings, container), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(
+        create_app(settings, container), host="127.0.0.1", port=args.port, log_level="warning"
+    )
 
 
 if __name__ == "__main__":
