@@ -1,5 +1,10 @@
 # Atrium
 
+[![CI](https://github.com/Albi1999/atrium/actions/workflows/ci.yml/badge.svg)](https://github.com/Albi1999/atrium/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-blue)
+![React](https://img.shields.io/badge/react-19-61dafb)
+
 **A local-first multi-agent assistant for your Google Workspace and your own files.**
 Chat with your email, calendar, tasks and documents, and get a briefing every morning. It runs on
 your machine, works with free model tiers or fully local models, and is built on
@@ -48,7 +53,7 @@ your machine, works with free model tiers or fully local models, and is built on
 Requirements: Python 3.11+, Node 20+.
 
 ```bash
-git clone https://github.com/<your-user>/atrium.git && cd atrium
+git clone https://github.com/Albi1999/atrium.git && cd atrium
 make install        # backend venv + frontend packages
 make env            # creates .env from .env.example
 ```
