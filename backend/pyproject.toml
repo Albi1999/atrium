@@ -1,0 +1,69 @@
+[project]
+name = "atrium"
+version = "0.1.0"
+description = "A local-first multi-agent assistant for your Google Workspace and your files, built on Google ADK."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Alberto Calabrese" }]
+keywords = ["adk", "agents", "multi-agent", "mcp", "rag", "google-workspace", "llm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: FastAPI",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "google-adk[mcp,db,extensions]>=2.17,<3",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sse-starlette>=2.1",
+    "pydantic-settings>=2.4",
+    "apscheduler>=3.10,<4",
+    "numpy>=1.26",
+    "pypdf>=5.0",
+    "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+atrium = "atrium.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atrium"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = [
+    # Raised inside ADK's AgentTool, not by Atrium code.
+    "ignore:The `plugins` argument is deprecated:DeprecationWarning",
+]
+markers = [
+    "integration: exercises several components together (real MCP transport, HTTP API, ADK runner)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "testkit"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ASYNC240"]
