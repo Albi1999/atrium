@@ -13,6 +13,7 @@ Run it standalone::
 Environment:
     FAKE_WORKSPACE_TODAY   ISO date used as "today" (default: the real current date)
     FAKE_WORKSPACE_OUTBOX  JSONL file where sent emails are recorded (default: none)
+    FAKE_WORKSPACE_SIGNED_OUT  When set, behave as if Google sign-in had not happened yet
 """
 
 from __future__ import annotations
@@ -162,6 +163,11 @@ def build_server(dataset: Dataset | None = None, outbox: Path | None = None) -> 
     @server.tool()
     def list_calendars(user_google_email: str) -> str:
         """List the user's calendars."""
+        if os.environ.get("FAKE_WORKSPACE_SIGNED_OUT"):  # mimics workspace-mcp before OAuth
+            return (
+                "ACTION REQUIRED: Google Authentication Needed. Open this link to grant access:\n"
+                "https://accounts.google.com/o/oauth2/auth?client_id=fake&state=test"
+            )
         return f"Calendars:\n- primary ({data.user})"
 
     @server.tool()

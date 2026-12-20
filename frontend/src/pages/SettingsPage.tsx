@@ -1,7 +1,7 @@
-import { CheckCircle2, CircleAlert, CircleDashed } from "lucide-react";
-import type { ReactNode } from "react";
+import { CheckCircle2, CircleAlert, CircleDashed, ExternalLink, LogIn } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
-import { Badge, ErrorBanner, PageHeader } from "../components/ui";
+import { Badge, Button, ErrorBanner, PageHeader } from "../components/ui";
 import { api, type ModelStatus } from "../lib/api";
 import { useResource } from "../lib/hooks";
 
@@ -29,6 +29,7 @@ export function SettingsPage() {
                     ? `${status.workspace.tools} tools available`
                     : status.workspace.error ?? "Set WORKSPACE_MCP_MODE=stdio and your OAuth client in .env"
                 }
+                extra={status.workspace.connected ? <ConnectGoogle /> : undefined}
               />
             </Card>
 
@@ -58,6 +59,45 @@ export function SettingsPage() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+type SignIn = { state: "idle" | "starting" | "started" } | { state: "error"; message: string };
+
+/** Starts Google sign-in from the backend's long-lived MCP connection. */
+function ConnectGoogle() {
+  const [signIn, setSignIn] = useState<SignIn>({ state: "idle" });
+  const [url, setUrl] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  async function start() {
+    setSignIn({ state: "starting" });
+    try {
+      const result = await api.connectGoogle();
+      setUrl(result.url);
+      setMessage(result.message);
+      setSignIn({ state: "started" });
+    } catch (err) {
+      setSignIn({ state: "error", message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-end gap-1 text-right">
+      <Button variant="ghost" onClick={start} disabled={signIn.state === "starting"}>
+        <LogIn className="size-4" /> {signIn.state === "starting" ? "Starting…" : "Connect Google account"}
+      </Button>
+      {signIn.state === "started" && !url && <p className="max-w-xs text-xs text-emerald-300">{message}</p>}
+      {signIn.state === "started" && url && (
+        <p className="max-w-xs text-xs text-muted">
+          Finish signing in in your browser, then ask your question again.{" "}
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+            Open sign-in page <ExternalLink className="size-3" />
+          </a>
+        </p>
+      )}
+      {signIn.state === "error" && <p className="max-w-xs text-xs text-red-300">{signIn.message}</p>}
     </div>
   );
 }

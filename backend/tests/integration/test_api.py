@@ -3,6 +3,10 @@ import time
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from testkit.fakes import fake_embed
+
+from atrium.api.app import create_app
+from atrium.container import Container
 
 
 def _sse_events(response) -> list[tuple[str, dict]]:
@@ -33,6 +37,21 @@ def test_status_reports_disabled_workspace(client: TestClient) -> None:
     status = client.get("/api/status").json()
     assert status["workspace"] == {"mode": "disabled", "connected": False, "tools": 0}
     assert status["chat_model"]["provider"] == "gemini"
+
+
+def test_google_sign_in_needs_workspace_enabled(client: TestClient) -> None:
+    response = client.post("/api/workspace/connect")
+    assert response.status_code == 409
+    assert "WORKSPACE_MCP_MODE" in response.json()["detail"]
+
+
+def test_google_sign_in_returns_the_authorization_url(workspace_settings, fake_models) -> None:
+    env = {**workspace_settings.workspace_mcp_env, "FAKE_WORKSPACE_SIGNED_OUT": "1"}
+    signed_out = workspace_settings.model_copy(update={"workspace_mcp_env": env})
+    container = Container.build(signed_out, embed=fake_embed)
+    with TestClient(create_app(signed_out, container)) as client:
+        body = client.post("/api/workspace/connect").json()
+    assert body["url"].startswith("https://accounts.google.com/")
 
 
 def test_chat_streams_answer_and_persists_session(client: TestClient, fake_models) -> None:

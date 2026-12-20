@@ -3,6 +3,12 @@ are replaced by the deterministic doubles in ``testkit``."""
 
 from __future__ import annotations
 
+import os
+
+# LiteLLM loads the nearest .env on import unless told otherwise. Tests must never see the
+# developer's real configuration or keys, so this is set before anything imports it.
+os.environ["LITELLM_MODE"] = "PRODUCTION"
+
 import shutil
 import sys
 from collections.abc import Callable, Iterator

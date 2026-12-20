@@ -44,7 +44,7 @@ your machine, works with free model tiers or fully local models, and is built on
 | Multi-agent design | Coordinator + specialists as `AgentTool`s; report pipeline as an ADK 2 graph `Workflow` with fan-out and `JoinNode` ([architecture](docs/architecture.md)) |
 | Tool integration | Real MCP over stdio/HTTP with ADK `McpToolset`, plus a direct MCP client for deterministic actions |
 | RAG | Incremental indexing, exact cosine search in NumPy over SQLite: no vector DB to install |
-| Testing | 93 backend + 22 frontend tests, 6 Playwright E2E journeys, all offline ([strategy](docs/testing.md)) |
+| Testing | 100 backend + 23 frontend tests, 6 Playwright E2E journeys, all offline ([strategy](docs/testing.md)) |
 | Evaluation | Provider comparison harness: trajectory, fact recall, grounding, safety, latency, tokens, cost ([evals](docs/evaluation.md)) |
 | Engineering | Typed FastAPI + SSE streaming, React 19 + TypeScript, CI on Python 3.11–3.13, Docker |
 

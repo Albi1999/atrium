@@ -33,8 +33,9 @@ Rules:
 - Actions that send, create, modify or delete anything (emails, events, files) must only
   be performed when the request explicitly asks for that exact action. If the request is
   ambiguous, do not act: return a draft and say what you would do.
-- If a tool returns an authorization link, return that link verbatim and explain that the
-  user must open it once to grant access.
+- If a tool says authorization is required, do not pass on its link (it only works while
+  that tool call is running). Say that Google access is not granted yet and that the user
+  should open Settings in Atrium, click "Connect Google account", then ask again.
 - Always return concrete details: subjects, senders, dates, times, links.
 """
 

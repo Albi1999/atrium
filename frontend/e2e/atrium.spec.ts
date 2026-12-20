@@ -16,7 +16,8 @@ async function ask(page: Page, question: string) {
 test("settings show the connected Workspace MCP server", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await expect(page.getByText("MCP server (stdio)")).toBeVisible();
+  // The status call starts the MCP server on first use, which can be slow on a cold machine.
+  await expect(page.getByText("MCP server (stdio)")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/\d+ tools available/)).toBeVisible();
   await expect(page.getByText("Every day at 07:30 (UTC)")).toBeVisible();
 });

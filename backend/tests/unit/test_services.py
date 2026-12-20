@@ -75,3 +75,27 @@ def test_scheduler_without_reports_has_no_job() -> None:
     scheduler = build_scheduler(Settings(_env_file=None, report_enabled=False), _Reports())
     assert scheduler.get_job(JOB_ID) is None
     assert next_run(scheduler) is None
+
+
+async def test_streamed_tool_calls_are_announced_once() -> None:
+    """With SSE streaming a call shows up in a partial event and again in the final one."""
+    from google.adk.agents import LlmAgent
+    from google.adk.events import Event
+    from google.adk.sessions import InMemorySessionService
+    from google.genai import types
+
+    from atrium.services.chat import ChatService
+
+    call = types.Part(
+        function_call=types.FunctionCall(id="c1", name="workspace_agent", args={"request": "x"})
+    )
+
+    class _Runner:
+        async def run_async(self, **_: object):
+            for partial in (True, False):
+                yield Event(author="atrium", partial=partial, content=types.Content(parts=[call]))
+
+    chat = ChatService(LlmAgent(name="atrium"), InMemorySessionService(), user_id="tester")
+    chat._runner = _Runner()
+    events = [e async for e in chat.stream("hi", None)]
+    assert [e.data["name"] for e in events if e.type == "tool_call"] == ["workspace_agent"]

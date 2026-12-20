@@ -131,6 +131,8 @@ export async function* parseSse(stream: ReadableStream<Uint8Array>): AsyncGenera
 
 export const api = {
   status: () => request<Status>("/status"),
+  connectGoogle: () =>
+    request<{ url: string | null; message: string }>("/workspace/connect", { method: "POST" }),
 
   sessions: () => request<SessionSummary[]>("/sessions"),
   session: (id: string) => request<SessionHistory>(`/sessions/${id}`),

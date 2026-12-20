@@ -69,6 +69,7 @@ ignore = ["B008"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ASYNC240", "E501"]
 "evals/report.py" = ["E501"]  # Markdown table rows
+"tests/conftest.py" = ["E402"]  # LITELLM_MODE must be set before imports
 
 [tool.coverage.run]
 source = ["atrium"]

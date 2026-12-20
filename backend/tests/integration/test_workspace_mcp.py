@@ -30,6 +30,31 @@ async def test_client_lists_tools_and_injects_user_email(workspace_settings: Set
         await client.close()
 
 
+async def test_google_sign_in_starts_from_the_long_lived_client(
+    workspace_settings: Settings,
+) -> None:
+    env = {**workspace_settings.workspace_mcp_env, "FAKE_WORKSPACE_SIGNED_OUT": "1"}
+    client = WorkspaceClient(workspace_settings.model_copy(update={"workspace_mcp_env": env}))
+    try:
+        result = await client.start_auth()
+        assert (
+            result["url"] == "https://accounts.google.com/o/oauth2/auth?client_id=fake&state=test"
+        )
+    finally:
+        await client.close()
+
+
+async def test_google_sign_in_is_skipped_when_already_connected(
+    workspace_settings: Settings,
+) -> None:
+    client = WorkspaceClient(workspace_settings)
+    try:
+        result = await client.start_auth()
+        assert result == {"url": None, "message": "Your Google account is already connected."}
+    finally:
+        await client.close()
+
+
 async def test_send_email_reaches_the_server(workspace_settings: Settings, outbox: Path) -> None:
     client = WorkspaceClient(workspace_settings)
     try:

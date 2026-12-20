@@ -95,6 +95,7 @@ class ChatService:
 
         content = types.Content(role="user", parts=[types.Part(text=message)])
         streamed_text = False
+        announced: set[str] = set()  # streaming repeats calls in the partial and final events
         try:
             async for event in self._runner.run_async(
                 user_id=self._user_id,
@@ -104,6 +105,10 @@ class ChatService:
                 run_config=RunConfig(streaming_mode=StreamingMode.SSE),
             ):
                 for call in event.get_function_calls():
+                    key = call.id or f"{call.name}:{call.args}"
+                    if key in announced:
+                        continue
+                    announced.add(key)
                     yield ChatEvent("tool_call", {"name": call.name, "args": call.args or {}})
                 for response in event.get_function_responses():
                     yield ChatEvent("tool_result", {"name": response.name})

@@ -11,6 +11,7 @@ Two access paths are exposed:
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from google.adk.tools.mcp_tool import (
@@ -80,6 +81,9 @@ def build_workspace_toolset(
     )
 
 
+_AUTH_URL = re.compile(r"https://accounts\.google\.com/[^\s)\]>\"']+")
+
+
 class WorkspaceClient:
     """Thin direct MCP client for calls that should not go through a model."""
 
@@ -131,6 +135,27 @@ class WorkspaceClient:
         return await self.call_tool(
             "send_gmail_message", {"to": to, "subject": subject, "body": body}
         )
+
+    async def start_auth(self) -> dict[str, str | None]:
+        """Start Google's OAuth flow from this long-lived MCP process, if it is needed.
+
+        In stdio mode workspace-mcp receives the OAuth redirect on a small HTTP listener
+        that lives inside the process which started the flow. Agent tool calls run in
+        short-lived processes, so their links stop working once the chat turn ends; this
+        client's process stays up, so a flow started here can complete.
+
+        A harmless read-only call is enough: without credentials workspace-mcp starts the
+        flow itself and answers with the authorization link. That works with every tool
+        tier, and an answer without a link means the account is already connected.
+        """
+        try:
+            text = await self.call_tool("list_calendars", {})
+        except RuntimeError as exc:  # some versions report "authorization needed" as an error
+            text = str(exc)
+        match = _AUTH_URL.search(text)
+        if match:
+            return {"url": match.group(0).rstrip(").,"), "message": text}
+        return {"url": None, "message": "Your Google account is already connected."}
 
     async def close(self) -> None:
         if self._manager:

@@ -167,4 +167,26 @@ describe("SettingsPage", () => {
     expect(screen.getByText("local")).toBeInTheDocument();
     expect(screen.getByText(/Set WORKSPACE_MCP_MODE=stdio/)).toBeInTheDocument();
   });
+
+  it("starts Google sign-in when Workspace is connected", async () => {
+    const calls = mockApi({
+      "GET /status": () =>
+        json({
+          version: "0.1.0",
+          chat_model: { model: "gemini/gemini-flash-latest", provider: "gemini", local: false, api_key_env: "GEMINI_API_KEY", configured: true },
+          embedding_model: { model: "gemini/gemini-embedding-001", provider: "gemini", local: false, api_key_env: "GEMINI_API_KEY", configured: true },
+          workspace: { mode: "stdio", connected: true, tools: 22 },
+          knowledge: { folders: 0, files: 0, chunks: 0 },
+          report: { enabled: true, time: "07:30", timezone: "Europe/Rome", email: true, export_dir: "/data/reports", next_run: null },
+        }),
+      "POST /workspace/connect": () => json({ url: "https://accounts.google.com/o/oauth2/auth?state=x", message: "ok" }),
+    });
+    renderAt("/settings");
+    await userEvent.click(await screen.findByRole("button", { name: /Connect Google account/ }));
+    expect(await screen.findByRole("link", { name: /Open sign-in page/ })).toHaveAttribute(
+      "href",
+      "https://accounts.google.com/o/oauth2/auth?state=x",
+    );
+    expect(calls.map((c) => c.key)).toContain("POST /workspace/connect");
+  });
 });

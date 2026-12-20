@@ -39,9 +39,16 @@ available tools.
 
 ## 3. Authorise once
 
-Ask something like *"What's on my calendar today?"*. The first time, the Workspace agent
-replies with a Google authorisation link. Open it, approve the requested scopes, and ask
-again. The tokens are stored locally by workspace-mcp and refreshed automatically.
+Open **Settings** and click **Connect Google account**. A Google sign-in tab opens (a link is
+also shown in case it does not). Choose your account and approve the scopes. Google will warn
+that the app is unverified: that is expected for a personal OAuth client, so choose
+**Advanced → Go to Atrium**. The browser is then sent back to `localhost:8000`, where
+workspace-mcp stores the tokens locally and refreshes them automatically.
+
+Why from Settings and not from the chat? In stdio mode workspace-mcp receives Google's
+redirect on a small listener inside the process that started the sign-in. Agent tool calls
+run in short-lived MCP processes, so a link produced during a chat turn stops working when the
+turn ends. The Settings button starts the flow from Atrium's long-lived MCP connection instead.
 
 ## Options
 
@@ -70,6 +77,7 @@ deterministic step after the report is written.
 | Symptom | Fix |
 |---|---|
 | Settings shows an error mentioning `uvx` | Install uv and restart Atrium |
-| `access_denied` during authorisation | Add your account as a test user on the consent screen |
 | A Google API "has not been used in project" | Enable that API in the Cloud Console |
+| `access_denied` / "has not completed the Google verification process" | Add your account under **Audience → Test users** |
+| "localhost refused to connect" after approving | The sign-in was started from an old link: use **Settings → Connect Google account** |
 | Port 8000 already in use | Another workspace-mcp instance is running: stop it or use HTTP mode |

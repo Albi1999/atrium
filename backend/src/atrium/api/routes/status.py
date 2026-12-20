@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 
 from atrium import __version__
 from atrium.api.deps import get_container
@@ -64,3 +64,14 @@ async def status(c: Container = Depends(get_container)) -> dict:
             "next_run": next_run(c.scheduler),
         },
     }
+
+
+@router.post("/workspace/connect")
+async def connect_workspace(c: Container = Depends(get_container)) -> dict:
+    """Start the Google sign-in flow; the browser is sent back to workspace-mcp."""
+    if not c.workspace.enabled:
+        raise HTTPException(409, "Google Workspace is disabled: set WORKSPACE_MCP_MODE in .env")
+    try:
+        return await asyncio.wait_for(c.workspace.start_auth(), timeout=30)
+    except Exception as exc:
+        raise HTTPException(502, f"Could not start Google sign-in: {exc}") from exc

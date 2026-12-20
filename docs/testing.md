@@ -32,9 +32,9 @@ production.
                  ┌──────────────────────┐
                  │  E2E (Playwright) 6  │  browser → React → FastAPI → ADK → MCP
                ┌─┴──────────────────────┴─┐
-               │  Integration (pytest) 18 │  real MCP transport, runner, HTTP API, workflow
+               │  Integration (pytest) 22 │  real MCP transport, runner, HTTP API, workflow
              ┌─┴──────────────────────────┴─┐
-             │  Unit: backend 75 · UI 22    │  pure logic, components with mocked fetch
+             │  Unit: backend 78 · UI 23    │  pure logic, components with mocked fetch
              └──────────────────────────────┘
 ```
 
