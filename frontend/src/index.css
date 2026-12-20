@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-surface: #0b0d12;
+  --color-panel: #12151c;
+  --color-elevated: #1a1e27;
+  --color-line: #252a35;
+  --color-muted: #8b93a7;
+  --color-accent: #6366f1;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-surface text-slate-100 antialiased;
+}
+
+.prose :where(code):not(:where(pre *)) {
+  @apply rounded bg-elevated px-1 py-0.5 before:content-none after:content-none;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.cursor-blink::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s step-start infinite;
+}
