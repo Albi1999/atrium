@@ -15,6 +15,11 @@ from atrium.services.scheduler import JOB_ID, build_scheduler, next_run
     [
         ("429 RESOURCE_EXHAUSTED", "rate limit"),
         ("You exceeded your current quota", "rate limit"),
+        (
+            "402 Payment Required. RESOURCE_EXHAUSTED: Your prepayment credits are depleted. "
+            "Adding funds can also move you to a higher tier with higher rate limits.",
+            "billing",
+        ),
         ("Invalid API key provided", "API key"),
         ("401 Unauthorized", "API key"),
         ("boom", "Something went wrong: boom"),

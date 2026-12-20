@@ -128,6 +128,13 @@ class ChatService:
 def _friendly_error(exc: Exception) -> str:
     text = str(exc)
     lowered = text.lower()
+    # Checked first: billing errors often mention rate limits too ("move to a higher tier").
+    if "402" in text or any(w in lowered for w in ("payment required", "credits", "billing")):
+        return (
+            "The model provider refused the request for billing reasons (no credits or no "
+            "billing on this key's project). Use a key from a project on the free tier, top up "
+            "credits, or switch CHAT_MODEL to another provider."
+        )
     if "429" in text or "rate limit" in lowered or "quota" in lowered:
         return (
             "The model provider rate limit was reached (common on free tiers). "
